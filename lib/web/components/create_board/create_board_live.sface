@@ -46,17 +46,17 @@
           >
             <input type="hidden" name="redirect_after" value={~p"/kanban/b/"}>
             {!-- Create a title input form field --}
-            <Field class="w-full p-2 mb-3 rounded-lg shadow-inner bg-blueGray-600" name={:name}>
-              <Label class="block text-sm text-base-content opacity-60 font-regular">{l("Add a title")}</Label>
-              <TextInput class="block w-full text-base-content opacity-60 border-gray-600 rounded-md bg-blueGray-600 focus:ring-secondary-500 focus:border-indigo-500 sm:text-sm" />
+            <Field class="w-full p-2 mb-3 rounded-lg shadow-inner bg-fill-strong" name={:name}>
+              <Label class="block text-sm text-base-content opacity-60 font-normal">{l("Add a title")}</Label>
+              <TextInput class="block w-full text-base-content opacity-60 border-gray-600 rounded-md bg-fill-strong focus:ring-secondary-500 focus:border-indigo-500 sm:text-sm" />
             </Field>
-            <Field name={:note} class="w-full p-2 mb-3 rounded-lg shadow-inner bg-blueGray-600">
-              <Label class="block text-sm text-base-content opacity-60 font-regular">{l("Write an optional description")}</Label>
-              <TextArea class="block w-full text-base-content opacity-60 border border-gray-600 rounded-md bg-blueGray-600 focus:ring-secondary-500 focus:border-indigo-500 sm:text-sm" />
+            <Field name={:note} class="w-full p-2 mb-3 rounded-lg shadow-inner bg-fill-strong">
+              <Label class="block text-sm text-base-content opacity-60 font-normal">{l("Write an optional description")}</Label>
+              <TextArea class="block w-full text-base-content opacity-60 border border-gray-600 rounded-md bg-fill-strong focus:ring-secondary-500 focus:border-indigo-500 sm:text-sm" />
             </Field>
             <button
               type="submit"
-              class="flex items-center justify-center w-full p-4 text-sm font-medium text-center text-base-content opacity-60 border rounded-lg text-secondary hover:text-high-emphesis text-high-emphesis border-blueGray-800 bg-gradient-to-r from-purple-600 to-green-400 hover:from-blue hover:to-pink"
+              class="flex items-center justify-center w-full p-4 text-sm font-medium text-center text-base-content opacity-60 border rounded-lg text-secondary hover:text-high-emphesis text-high-emphesis border-divider bg-gradient-to-r from-purple-600 to-green-400 hover:from-blue hover:to-pink"
             >{l("Publish")}</button>
           </Form>
         </div>
