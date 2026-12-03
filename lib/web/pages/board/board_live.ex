@@ -298,10 +298,7 @@ defmodule Bonfire.UI.Kanban.BoardLive do
      )}
   end
 
-  def handle_params(_, _uri, socket) do
-    {:noreply, assign(socket, card_id: nil, selected_card: nil)}
-  end
-
+  # TODO: the filter and the search assign `process`, which nothing renders, as the page renders `@bins` built in mount
   def handle_params(
         %{"filter" => status},
         _,
@@ -310,6 +307,10 @@ defmodule Bonfire.UI.Kanban.BoardLive do
     process = process(%{id: process.id, intent_filter: %{"status" => status}}, socket)
 
     {:noreply, assign(socket, process: process)}
+  end
+
+  def handle_params(_, _uri, socket) do
+    {:noreply, assign(socket, card_id: nil, selected_card: nil)}
   end
 
   def handle_params(params, attrs, socket), do: {:noreply, socket}

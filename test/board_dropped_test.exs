@@ -99,4 +99,34 @@ defmodule Bonfire.UI.Kanban.BoardDroppedTest do
 
     assert tag_ids(card.id) == before_tags
   end
+
+  test "a board URL with a status filter mounts and shows the board", %{
+    account: account,
+    owner: owner,
+    board: board
+  } do
+    # the board looks its bins up as tags by username; one per bin these cards land in, so each bin has its own id
+    for slug <- ~w(Up_for_grabs Done), do: fake_user!(account, %{username: slug})
+
+    fake_intent!(owner, %{name: "Card still open", finished: false, output_of: board.id})
+    fake_intent!(owner, %{name: "Card already closed", finished: true, output_of: board.id})
+
+    conn(user: owner, account: account)
+    |> PhoenixTest.visit("/kanban/b/#{board.id}?filter=closed")
+    |> PhoenixTest.assert_has("#the_board", text: "Card already closed")
+  end
+
+  test "a board whose bin tags don't exist still shows cards in several bins", %{
+    account: account,
+    owner: owner,
+    board: board
+  } do
+    fake_intent!(owner, %{name: "Card still open", finished: false, output_of: board.id})
+    fake_intent!(owner, %{name: "Card already closed", finished: true, output_of: board.id})
+
+    conn(user: owner, account: account)
+    |> PhoenixTest.visit("/kanban/b/#{board.id}")
+    |> PhoenixTest.assert_has("#the_board", text: "Card already closed")
+    |> PhoenixTest.assert_has("#the_board", text: "Card still open")
+  end
 end
