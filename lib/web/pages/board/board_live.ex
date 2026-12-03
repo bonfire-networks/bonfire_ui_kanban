@@ -5,14 +5,6 @@ defmodule Bonfire.UI.Kanban.BoardLive do
     schema: Bonfire.API.GraphQL.Schema,
     action: [mode: :internal]
 
-  alias Bonfire.UI.ValueFlows.IntentCreateActivityLive
-  alias Bonfire.UI.ValueFlows.CreateMilestoneLive
-
-  alias Bonfire.UI.ValueFlows.FiltersLive
-
-  alias Bonfire.Me.Users
-  alias Bonfire.UI.Me.CreateUserLive
-
   # @default_filters %{intent_filter: %{"classified_as"=> [Bonfire.UI.Kanban.remote_tag_id]}} # TODO: activate this filter to filter any non-Tasks
   @default_filters %{}
 
@@ -177,7 +169,7 @@ defmodule Bonfire.UI.Kanban.BoardLive do
 
   def handle_event(
         "search",
-        %{"key" => "Enter", "value" => search_term} = attrs,
+        %{"key" => "Enter", "value" => search_term},
         %{assigns: %{board_id: board_id}} = socket
       ) do
     process =
@@ -189,11 +181,11 @@ defmodule Bonfire.UI.Kanban.BoardLive do
     {:noreply, assign(socket, process: process)}
   end
 
-  def handle_event("search", attrs, socket) do
+  def handle_event("search", _attrs, socket) do
     {:noreply, socket}
   end
 
-  def handle_event("create_bin", %{"input_tag" => input_tag} = attrs, socket) do
+  def handle_event("create_bin", %{"input_tag" => input_tag}, socket) do
     debug(input_tag)
 
     with {:ok, [%{"text" => label, "value" => id}]} <- Jason.decode(input_tag) do
@@ -221,7 +213,7 @@ defmodule Bonfire.UI.Kanban.BoardLive do
         %{
           "dragged_id" => "bin:" <> dragged_id,
           "dropped_index" => dropped_index
-        } = params,
+        },
         socket
       ) do
     debug(dragged_id: dragged_id)
@@ -245,7 +237,7 @@ defmodule Bonfire.UI.Kanban.BoardLive do
           "dragged_from_id" => previous_bin,
           "dropped_to_id" => new_bin,
           "dropped_index" => dropped_index
-        } = params,
+        },
         socket
       ) do
     debug(dragged_id: dragged_id)
@@ -313,5 +305,5 @@ defmodule Bonfire.UI.Kanban.BoardLive do
     {:noreply, assign(socket, card_id: nil, selected_card: nil)}
   end
 
-  def handle_params(params, attrs, socket), do: {:noreply, socket}
+  def handle_params(_params, _attrs, socket), do: {:noreply, socket}
 end

@@ -5,8 +5,6 @@ defmodule Bonfire.UI.Kanban.HomeLive do
     schema: Bonfire.API.GraphQL.Schema,
     action: [mode: :internal]
 
-  alias Bonfire.Me.Users
-
   prop selected_tab, :any, default: "publish"
 
   declare_extension(l("Kanban"),
@@ -20,7 +18,7 @@ defmodule Bonfire.UI.Kanban.HomeLive do
 
   on_mount {LivePlugs, [Bonfire.UI.Me.LivePlugs.LoadCurrentUser]}
 
-  def mount(params, session, socket) do
+  def mount(_params, _session, socket) do
     {:ok,
      assign(
        socket,
@@ -47,7 +45,7 @@ defmodule Bonfire.UI.Kanban.HomeLive do
   def processes(params \\ %{}, socket), do: liveql(socket, :processes, params)
 
   def handle_params(%{"tab" => "publish" = tab} = _params, _url, socket) do
-    current_user = current_user_required!(socket)
+    current_user_required!(socket)
 
     {:noreply,
      assign(socket,
@@ -56,8 +54,6 @@ defmodule Bonfire.UI.Kanban.HomeLive do
   end
 
   def handle_params(%{"tab" => "discover" = tab} = _params, _url, socket) do
-    current_user = current_user(socket)
-
     {:noreply,
      assign(socket,
        selected_tab: tab
@@ -69,7 +65,7 @@ defmodule Bonfire.UI.Kanban.HomeLive do
         _url,
         socket
       ) do
-    current_user = current_user_required!(socket)
+    current_user_required!(socket)
 
     {:noreply,
      assign(socket,
@@ -85,8 +81,6 @@ defmodule Bonfire.UI.Kanban.HomeLive do
   end
 
   def handle_params(%{} = _params, _url, socket) do
-    current_user = current_user(socket)
-
     {:noreply,
      assign(socket,
        selected_tab: "discover"
