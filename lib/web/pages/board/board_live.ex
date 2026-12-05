@@ -305,5 +305,6 @@ defmodule Bonfire.UI.Kanban.BoardLive do
     {:noreply, assign(socket, card_id: nil, selected_card: nil)}
   end
 
-  def handle_params(_params, _attrs, socket), do: {:noreply, socket}
+  # TODO: shadowed by the clause above, which matches the same args
+  # def handle_params(_params, _attrs, socket), do: {:noreply, socket}
 end
