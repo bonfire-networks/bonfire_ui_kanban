@@ -2,7 +2,7 @@
 
 An extension for [Bonfire](https://bonfire.cafe/) that handles:
 
-- UI components and views for a kanban app
+- a board layout for `bonfire_divlab`'s task lists: columns of cards, dragged between columns. A pure view: every read and write goes through `Bonfire.Divlab.Tasks`.
 
 ## Handy commands
 

@@ -1,0 +1,151 @@
+<div id={"board_#{id(@list)}"} data-role="list_board" class="-mx-1 overflow-x-auto pb-2">
+  {!-- columns side by side; on a narrow screen they scroll sideways and snap to a column --}
+  <ol class="flex snap-x snap-mandatory items-start gap-3 px-1">
+    {#for {%{column: column, items: items}, index} <- Enum.with_index(@columns)}
+      <li
+        id={"board_column_#{column.id}"}
+        data-role="board_column"
+        data-done={column.done?}
+        class="flex w-72 shrink-0 snap-start flex-col rounded-box border-hair border-divider bg-base-100"
+      >
+        <header class="flex items-center gap-2 px-3 pt-2 pb-1">
+          {#if @may_edit}
+            <label for={"board_column_#{column.id}_name"} class="sr-only">{l("Column name")}</label>
+            <input
+              id={"board_column_#{column.id}_name"}
+              data-role="column_name"
+              type="text"
+              autocomplete="off"
+              value={column.name}
+              phx-blur="rename_column"
+              phx-value-column_id={column.id}
+              phx-target={@myself}
+              class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm font-medium focus:outline-none focus:ring-0"
+            />
+          {#else}
+            <h3 class="min-w-0 flex-1 truncate text-sm font-medium">{column.name}</h3>
+          {/if}
+          <span class="text-sm tabular-nums text-muted">{length(items)}</span>
+          <Dropdown
+            :if={@may_edit}
+            id={"board_column_#{column.id}_menu"}
+            position="bottom-end"
+            trigger_class="btn btn-ghost btn-circle btn-xs text-base-content/60 hover:text-base-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            label={l("Column actions")}
+          >
+            <:trigger>
+              <#Icon iconify="ph:dots-three-bold" class="size-4" />
+            </:trigger>
+            <li :if={index > 0}>
+              <button
+                type="button"
+                phx-click="move_column"
+                phx-value-column_id={column.id}
+                phx-value-by="-1"
+                phx-target={@myself}
+              >
+                <#Icon iconify="ph:arrow-left" class="size-4" />
+                {l("Move left")}
+              </button>
+            </li>
+            <li :if={index < length(@columns) - 1}>
+              <button
+                type="button"
+                phx-click="move_column"
+                phx-value-column_id={column.id}
+                phx-value-by="1"
+                phx-target={@myself}
+              >
+                <#Icon iconify="ph:arrow-right" class="size-4" />
+                {l("Move right")}
+              </button>
+            </li>
+          </Dropdown>
+        </header>
+
+        {!-- the cards: every column shares one Draggable group, so a card can go to any column; `data-parent` tells the server which one it landed in --}
+        <div
+          id={"board_column_#{column.id}_cards"}
+          phx-hook={if @may_edit, do: "Draggable"}
+          data-event="move_card"
+          data-parent={column.id}
+          data-sortable-group={"board_#{id(@list)}"}
+          data-sortable-touch
+          phx-target={@myself}
+          aria-label={column.name}
+          class="flex min-h-11 flex-col gap-2 px-2 pb-2"
+        >
+          {#for item <- items}
+            <div
+              id={"board_card_#{id(item)}"}
+              data-sortable-item
+              data-item={id(item)}
+              data-role="board_card"
+              class="flex items-stretch rounded-box border-hair border-divider bg-base-100"
+            >
+              {!-- dragged by this handle only, so a click on the card opens the task as on the list page --}
+              <span
+                :if={@may_edit}
+                data-sortable-handler
+                aria-hidden="true"
+                class="flex cursor-grab items-center pl-1 text-subtle"
+              >
+                <#Icon iconify="ph:dots-six-vertical-bold" class="size-4" />
+              </span>
+              <ul class="min-w-0 flex-1">
+                <Bonfire.Divlab.Web.TaskRowLive
+                  task={item}
+                  view={:list}
+                  members={@members}
+                  may_delete={MapSet.member?(@deletable, id(item))}
+                  event_target={@myself}
+                />
+              </ul>
+            </div>
+          {/for}
+        </div>
+
+        {!-- a card written here goes in this column; a closed list takes no new items (`Tasks.add_items/2`) --}
+        <form
+          :if={@may_edit && !@list.finished}
+          id={"board_column_#{column.id}_add_#{@added}"}
+          phx-submit="add_card"
+          phx-target={@myself}
+          class="flex items-center gap-2 px-3 pb-2"
+        >
+          <input type="hidden" name="column_id" value={column.id}>
+          <#Icon iconify="ph:plus" class="size-4 shrink-0 text-base-content/50" />
+          <label for={"board_column_#{column.id}_add_input"} class="sr-only">{l("Add a task to %{column}", column: column.name)}</label>
+          <input
+            id={"board_column_#{column.id}_add_input"}
+            name="text"
+            type="text"
+            autocomplete="off"
+            placeholder={l("Add a task")}
+            class="min-w-0 flex-1 border-0 bg-transparent p-0 py-2 !text-base placeholder:text-base-content/40 focus:outline-none focus:ring-0"
+          />
+        </form>
+      </li>
+    {/for}
+
+    <li :if={@may_edit} class="w-72 shrink-0 snap-start">
+      <form
+        id={"board_#{id(@list)}_add_column_#{@added}"}
+        phx-submit="add_column"
+        phx-target={@myself}
+        class="flex items-center gap-2 rounded-box border-hair border-dashed border-divider px-3 py-2"
+      >
+        <#Icon iconify="ph:plus" class="size-4 shrink-0 text-base-content/50" />
+        <label for={"board_#{id(@list)}_add_column_input"} class="sr-only">{l("Add a column")}</label>
+        <input
+          id={"board_#{id(@list)}_add_column_input"}
+          name="name"
+          type="text"
+          autocomplete="off"
+          placeholder={l("Add a column")}
+          class="min-w-0 flex-1 border-0 bg-transparent p-0 py-1 !text-base placeholder:text-base-content/40 focus:outline-none focus:ring-0"
+        />
+      </form>
+    </li>
+  </ol>
+</div>

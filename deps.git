@@ -10,4 +10,5 @@ bonfire_ui_valueflows="https://github.com/bonfire-networks/bonfire_ui_valueflows
 bonfire_valueflows="https://github.com/bonfire-networks/bonfire_valueflows"
 absinthe_client="https://github.com/bonfire-networks/absinthe_client"
 bonfire_data_assort = "https://github.com/bonfire-networks/bonfire_data_assort"
+bonfire_divlab = "https://github.com/bonfire-networks/bonfire_divlab"
 
