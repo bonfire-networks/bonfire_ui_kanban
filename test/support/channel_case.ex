@@ -17,8 +17,6 @@ defmodule Bonfire.UI.Kanban.ChannelCase do
 
   use ExUnit.CaseTemplate
 
-  import Bonfire.UI.Kanban
-
   using do
     quote do
       # Import conveniences for testing with channels
