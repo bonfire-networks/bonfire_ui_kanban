@@ -60,7 +60,11 @@ defmodule Bonfire.UI.Kanban.ListBoardTest do
       "new_index" => 0
     })
 
-    assert has_element?(view, "#board_column_#{doing.id} [data-role=board_card]", "Write the note")
+    assert has_element?(
+             view,
+             "#board_column_#{doing.id} [data-role=board_card]",
+             "Write the note"
+           )
   end
 
   test "a visitor without a session can't move a card through the `/LiveHandler` route",
