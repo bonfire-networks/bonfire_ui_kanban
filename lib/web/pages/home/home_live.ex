@@ -32,17 +32,22 @@ defmodule Bonfire.UI.Kanban.HomeLive do
   @graphql """
   {
     processes {
-      id
-      name
-      note
-      has_end
-      intended_outputs {
-        finished
+      edges {
+        node {
+          id
+          name
+          note
+          has_end
+          intended_outputs {
+            finished
+          }
+        }
       }
     }
   }
   """
-  def processes(params \\ %{}, socket), do: liveql(socket, :processes, params)
+  def processes(params \\ %{}, socket),
+    do: Bonfire.API.GraphQL.connection_nodes(liveql(socket, :processes, params))
 
   def handle_params(%{"tab" => "publish" = tab} = _params, _url, socket) do
     current_user_required!(socket)
