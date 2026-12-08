@@ -146,7 +146,7 @@ defmodule Bonfire.UI.Kanban.BoardLive do
   def intent_fields, do: @intent_fields
 
   @graphql """
-  query($id: ID, $intent_filter: IntentSearchParams) {
+  query($id: ID, $intent_filter: ProcessIntentFilterParams) {
     process(id: $id) {
       id
       name
@@ -292,11 +292,12 @@ defmodule Bonfire.UI.Kanban.BoardLive do
 
   # TODO: the filter and the search assign `process`, which nothing renders, as the page renders `@bins` built in mount
   def handle_params(
-        %{"filter" => status},
+        %{"filter" => _status},
         _,
         %{assigns: %{process: process}} = socket
       ) do
-    process = process(%{id: process.id, intent_filter: %{"status" => status}}, socket)
+    # TODO: `status` has no vf-graphql filter (`ProcessIntentFilterParams` has no `finished`), so the board is fetched unfiltered: `intent_filter: %{"status" => status}`
+    process = process(%{id: process.id}, socket)
 
     {:noreply, assign(socket, process: process)}
   end
