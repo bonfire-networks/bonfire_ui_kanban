@@ -19,7 +19,12 @@ defmodule Bonfire.UI.Kanban.BoardLive do
         Bonfire.UI.Kanban.remote_tag_id()
       )
 
-    process = process(%{id: id}, socket)
+    # the board is missing, or the viewer may not see it: the page does not tell which
+    process =
+      case process(%{id: id}, socket) do
+        %{intended_inputs: _} = process -> process
+        _ -> raise(Bonfire.Fail, :unauthorized)
+      end
 
     # |> IO.inspect
     all_cards =
